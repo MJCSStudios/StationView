@@ -26,7 +26,7 @@ skipped unless ValidateOnly is also supplied. Shared settings are still loaded.
 Validates target settings and the SSH key, then exits before building or connecting.
 Takes precedence over BuildOnly.
 .NOTES
-Requires .NET SDK 10 or newer, Node.js 22 or newer, npm, and tar. Deployment also
+Requires .NET SDK 10 or newer, Node.js 26 or newer, npm, and tar. Deployment also
 requires Windows OpenSSH, an accessible key, and remote noninteractive sudo/Python.
 Packages are written under artifacts/deploy. Exits 0 on success and 1 on failure.
 .EXAMPLE
@@ -87,12 +87,12 @@ function Find-ModernNode {
     foreach ($candidate in $candidates) {
         if (Test-Path -LiteralPath $candidate) {
             $version = & $candidate --version
-            if ($LASTEXITCODE -eq 0 -and [int]($version.TrimStart('v').Split('.')[0]) -ge 22) {
+            if ($LASTEXITCODE -eq 0 -and [int]($version.TrimStart('v').Split('.')[0]) -ge 26) {
                 return $candidate
             }
         }
     }
-    throw 'Node.js 22 or newer is required. Install it and run this launcher again.'
+    throw 'Node.js 26 or newer is required. Install it and run this launcher again.'
 }
 
 try {

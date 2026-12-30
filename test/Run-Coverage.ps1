@@ -10,7 +10,7 @@ build and applies its coverage gates. Failed commands or coverage gates throw.
 Paths resolve relative to this script, allowing execution from any directory.
 The caller's working directory is restored even when a test or gate fails.
 .NOTES
-Requires the .NET 10 SDK and Node.js 22 or newer, with npm on PATH.
+Requires the .NET 10 SDK and Node.js 26 or newer, with npm on PATH.
 Restore npm dependencies in test and src/MJCS.StationView.Web before running.
 .NET reports go to a unique directory under TestResults/dotnet;
 dashboard reports go to TestResults/dashboard.

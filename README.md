@@ -27,7 +27,7 @@ Captured from a running Ambient Weather WS-2902 installation. Available readings
 ## Requirements
 
 - .NET 10 SDK
-- Node.js 22 or newer with npm
+- Node.js 26 or newer with npm
 - Python 3.10 or newer for the optional historical-data and deployment maintenance tools
 
 ## Clean checkout
@@ -55,7 +55,7 @@ GitHub Actions runs the application coverage gates on Windows and the maintenanc
 
 ## Run on Windows
 
-Install the .NET 10 SDK and Node.js 22 or newer with npm, then run from PowerShell in this folder.
+Install the .NET 10 SDK and Node.js 26 or newer with npm, then run from PowerShell in this folder.
 
 ```powershell
 dotnet run --project src/MJCS.StationView.Web
@@ -77,7 +77,7 @@ dotnet test MJCS.StationView.sln -c Release --settings test/coverage.runsettings
 
 Coverlet writes Cobertura and OpenCover XML reports under `TestResults/dotnet/<run-id>/`. The report excludes compiler-generated source under `obj/`.
 
-Run the dashboard tests with Node.js 22 or newer after the .NET build or test command has restored the TypeScript compiler.
+Run the dashboard tests with Node.js 26 or newer after the .NET build or test command has restored the TypeScript compiler.
 
 ```powershell
 cd test

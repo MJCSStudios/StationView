@@ -17,7 +17,7 @@ These instructions apply throughout this solution. Follow the user's current req
 
 ## Build and run
 
-Use the .NET 10 SDK and Node.js 22 or newer with npm available on PATH.
+Use the .NET 10 SDK and Node.js 26 or newer with npm available on PATH.
 
 ~~~powershell
 dotnet build MJCS.StationView.sln -c Release

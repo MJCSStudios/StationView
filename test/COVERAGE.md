@@ -38,7 +38,7 @@ Two unreachable fallbacks were simplified. The legacy upload handler requires th
 
 ## Run both coverage gates
 
-Use the .NET 10 SDK and Node.js 22 or newer with npm on PATH. Install dashboard test dependencies once.
+Use the .NET 10 SDK and Node.js 26 or newer with npm on PATH. Install dashboard test dependencies once.
 
 ~~~powershell
 npm --prefix test ci
@@ -84,3 +84,6 @@ All 17 record types in MJCS.StationView.Models, including the TemperatureRange r
 The complete working-tree coverage run passed all 111 .NET tests and 62 dashboard tests, retaining 100% line and branch coverage for all three application assemblies and dashboard TypeScript sources.
 
 The remaining solution records (WeatherSettings, HistoryWindow, and ForecastRetryState) are now sealed classes with XML documentation on every property. WeatherSettings is in its own WeatherSettings.cs file. Missing forecast retry entries explicitly retain the former struct defaults, so initial refresh and subsequent backoff behavior stay covered. No record declarations remain in solution source. The complete coverage gates passed again: 111 .NET tests, 62 dashboard tests, and 100% application line and branch coverage.
+## Node.js 26 LTS verification
+
+The Release build passed on Node.js 26.13.1 with zero warnings or errors. All 62 dashboard tests passed with 100% line and branch coverage. The combined coverage runner stopped before executing .NET tests because Microsoft.Testing.Platform rejected the VSTest target on .NET 10; application coverage remains unverified for this change. GitHub Actions now installs the latest Node.js 26 patch and uses actions with supported JavaScript runtimes. Hosted workflow execution remains to be verified after push. No deployment was performed.

@@ -6,7 +6,7 @@ For suspected vulnerabilities or sensitive privacy issues, follow [SECURITY.md](
 
 ## Development setup
 
-Install the .NET 10 SDK and Node.js 22 or newer with npm. The optional maintenance tests also require Python 3.10 or newer and a Linux environment.
+Install the .NET 10 SDK and Node.js 26 or newer with npm. The optional maintenance tests also require Python 3.10 or newer and a Linux environment.
 
 Fork and clone the repository, then create a branch for your change. From the solution root, run:
 

@@ -8,7 +8,7 @@ uploads the package over SSH, and activates it on the target stored in .NET user
 
 ## Requirements
 
-- Windows with the .NET 10 SDK, Node.js 22+, npm, tar, and OpenSSH.
+- Windows with the .NET 10 SDK, Node.js 26+, npm, tar, and OpenSSH.
 - Node.js may come from a normal installation or an installed Codex primary runtime.
 - An existing SSH key configured through Deployment:KeyPath in user secrets.
 - The configured deployment user must have noninteractive sudo access for service management.
