@@ -1,3 +1,18 @@
+<#
+.SYNOPSIS
+Renders private maintenance configuration into .local/rendered.
+.DESCRIPTION
+Loads shared deployment settings and substitutes the remote root and account
+into the export and backfill service templates. Writes deployment.env and
+backfill.env after validating their values. Existing rendered files are replaced.
+Files are generated locally; this script does not upload or install them.
+.NOTES
+Requires .NET user-secrets access and the private deployment/maintenance settings.
+Output uses UTF-8 without a byte-order mark. Keep rendered values out of source control.
+.EXAMPLE
+powershell -File deploy/Export-LocalConfiguration.ps1
+Renders the maintenance files using the configured private settings.
+#>
 # Render private maintenance configuration locally; never upload or install automatically.
 [CmdletBinding()]
 param()
@@ -8,6 +23,7 @@ Assert-StationViewDeploymentSettings -Settings $settings
 $output = Join-Path $PSScriptRoot '../.local/rendered'
 New-Item -ItemType Directory -Path $output -Force | Out-Null
 $encoding = [System.Text.UTF8Encoding]::new($false)
+# Render account and installation paths from the shared service templates.
 foreach ($name in @('stationview-wunderground-export.service', 'wunderground-backfill.service')) {
     $text = [System.IO.File]::ReadAllText((Join-Path $PSScriptRoot $name))
     $text = $text.Replace('/srv/stationview', $settings['RemoteRoot']).Replace('User=stationview', ('User=' + $settings['UserName'])).Replace('Group=stationview', ('Group=' + $settings['UserName']))
@@ -26,6 +42,7 @@ $lines = foreach ($entry in $values.GetEnumerator()) {
     $entry.Key + "='" + $entry.Value + "'"
 }
 [System.IO.File]::WriteAllText((Join-Path $output 'deployment.env'), (($lines -join "`n") + "`n"), $encoding)
+# Backfill settings are validated separately before writing their environment file.
 $start = $settings['Maintenance:BackfillStart']
 $zone = $settings['Maintenance:BackfillTimeZone']
 if ($start -notmatch '^\d{4}-\d{2}-\d{2}$' -or $zone -notmatch '^[A-Za-z0-9_+/-]+$') {

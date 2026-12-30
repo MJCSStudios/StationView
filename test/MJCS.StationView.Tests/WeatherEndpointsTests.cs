@@ -2,11 +2,11 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using MJCS.StationView.Web;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json.Nodes;
-using MJCS.StationView.Web;
 
 namespace MJCS.StationView.Tests;
 
@@ -17,7 +17,7 @@ public sealed class WeatherEndpointsTests
     public async Task SummaryReportsStoredDaysAndEntries()
     {
         using TemporaryDatabase database = new();
-        using WebApplicationFactory<WeatherSettings> application = Start(database);
+        await using WebApplicationFactory<WeatherSettings> application = Start(database);
         using HttpClient client = application.CreateClient();
         CancellationToken token = TestContext.Current.CancellationToken;
         JsonObject empty = (await client.GetFromJsonAsync<JsonObject>("/api/weather/summary", token))!;
@@ -34,7 +34,7 @@ public sealed class WeatherEndpointsTests
     public async Task DashboardServesItsPageAndAssets()
     {
         using TemporaryDatabase database = new();
-        using WebApplicationFactory<WeatherSettings> application = Start(database);
+        await using WebApplicationFactory<WeatherSettings> application = Start(database);
         using HttpClient client = application.CreateClient();
 
         Assert.Contains("<title>StationView</title>", await client.GetStringAsync("/", TestContext.Current.CancellationToken));
@@ -48,7 +48,7 @@ public sealed class WeatherEndpointsTests
     public async Task AcceptsBothGetFormatsAndPostWithDocumentedPrecedence()
     {
         using TemporaryDatabase database = new();
-        using WebApplicationFactory<WeatherSettings> application = Start(database);
+        await using WebApplicationFactory<WeatherSettings> application = Start(database);
         using HttpClient client = application.CreateClient();
         CancellationToken token = TestContext.Current.CancellationToken;
         string time = Uri.EscapeDataString(DateTimeOffset.UtcNow.AddMinutes(-2).ToString("yyyy-MM-dd HH:mm:ss"));
@@ -76,7 +76,7 @@ public sealed class WeatherEndpointsTests
     public async Task RejectsUnsupportedUploadsAndFallsBackFromInvalidClock()
     {
         using TemporaryDatabase database = new();
-        using WebApplicationFactory<WeatherSettings> application = Start(database);
+        await using WebApplicationFactory<WeatherSettings> application = Start(database);
         using HttpClient client = application.CreateClient();
         CancellationToken token = TestContext.Current.CancellationToken;
         using HttpResponseMessage invalid = await client.GetAsync("/data/report/?tempf=NaN&tempinf=invalid&passkey=test", token);
@@ -93,7 +93,7 @@ public sealed class WeatherEndpointsTests
     public async Task RejectsUploadsFromUnconfiguredSource()
     {
         using TemporaryDatabase database = new();
-        using WebApplicationFactory<WeatherSettings> application = Start(database, "192.0.2.10");
+        await using WebApplicationFactory<WeatherSettings> application = Start(database, "192.0.2.10");
         using HttpClient client = application.CreateClient();
         using HttpResponseMessage denied = await client.GetAsync("/data/report/?tempf=65", TestContext.Current.CancellationToken);
 
@@ -111,7 +111,7 @@ public sealed class WeatherEndpointsTests
     public async Task SelectsHistoryResolutionAndExposesUploadSettings(int hours, int bucketSeconds)
     {
         using TemporaryDatabase database = new();
-        using WebApplicationFactory<WeatherSettings> application = Start(database);
+        await using WebApplicationFactory<WeatherSettings> application = Start(database);
         using HttpClient client = application.CreateClient();
 
         JsonObject data = await ReadWeather(client, hours);
@@ -126,7 +126,7 @@ public sealed class WeatherEndpointsTests
     public async Task ValidatesSavesAndClearsSensorNameOverrides()
     {
         using TemporaryDatabase database = new();
-        using WebApplicationFactory<WeatherSettings> application = Start(database);
+        await using WebApplicationFactory<WeatherSettings> application = Start(database);
         using HttpClient client = application.CreateClient();
         CancellationToken token = TestContext.Current.CancellationToken;
         const string path = "/api/sensor-names/channel-1";
@@ -151,7 +151,7 @@ public sealed class WeatherEndpointsTests
     public async Task AppliesMinuteCutoffsAtFullResolution(int minutes, int insideAge, int outsideAge)
     {
         using TemporaryDatabase database = new();
-        using WebApplicationFactory<WeatherSettings> application = Start(database);
+        await using WebApplicationFactory<WeatherSettings> application = Start(database);
         using HttpClient client = application.CreateClient();
         CancellationToken token = TestContext.Current.CancellationToken;
         DateTimeOffset now = DateTimeOffset.UtcNow;
@@ -173,7 +173,7 @@ public sealed class WeatherEndpointsTests
     public async Task CurrentAndSummaryCanBeRetrievedWithoutHistory()
     {
         using TemporaryDatabase database = new();
-        using WebApplicationFactory<WeatherSettings> application = Start(database);
+        await using WebApplicationFactory<WeatherSettings> application = Start(database);
         using HttpClient client = application.CreateClient();
         CancellationToken token = TestContext.Current.CancellationToken;
         Assert.Equal("success", await client.GetStringAsync("/data/report/?tempf=68&humidity=50&dailyrainin=1.2", token));
@@ -196,7 +196,7 @@ public sealed class WeatherEndpointsTests
     public async Task HistoryReturnsOnlyRequestedValuesAndPreservesDerivedRainRateProvenance()
     {
         using TemporaryDatabase database = new();
-        using WebApplicationFactory<WeatherSettings> application = Start(database);
+        await using WebApplicationFactory<WeatherSettings> application = Start(database);
         using HttpClient client = application.CreateClient();
         CancellationToken token = TestContext.Current.CancellationToken;
         DateTimeOffset now = DateTimeOffset.UtcNow;
@@ -231,7 +231,7 @@ public sealed class WeatherEndpointsTests
     public async Task HistoryRejectsUnsupportedMetricRequests(string metrics)
     {
         using TemporaryDatabase database = new();
-        using WebApplicationFactory<WeatherSettings> application = Start(database);
+        await using WebApplicationFactory<WeatherSettings> application = Start(database);
         using HttpClient client = application.CreateClient();
         using HttpResponseMessage response = await client.GetAsync($"/api/weather/history?metrics={metrics}", TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -241,7 +241,7 @@ public sealed class WeatherEndpointsTests
     public async Task MissingHistoryMetricsAndNullSensorNameAreHandled()
     {
         using TemporaryDatabase database = new();
-        using WebApplicationFactory<WeatherSettings> application = Start(database);
+        await using WebApplicationFactory<WeatherSettings> application = Start(database);
         using HttpClient client = application.CreateClient();
         CancellationToken token = TestContext.Current.CancellationToken;
         using HttpResponseMessage response = await client.GetAsync("/api/weather/history", token);
@@ -278,7 +278,7 @@ public sealed class WeatherEndpointsTests
     public async Task StationModelPersistsAndValidatesSharedConfiguration()
     {
         using TemporaryDatabase database = new();
-        using WebApplicationFactory<WeatherSettings> application = Start(database);
+        await using WebApplicationFactory<WeatherSettings> application = Start(database);
         using HttpClient client = application.CreateClient();
         CancellationToken token = TestContext.Current.CancellationToken;
         JsonObject defaults = (await client.GetFromJsonAsync<JsonObject>("/api/settings", token))!;

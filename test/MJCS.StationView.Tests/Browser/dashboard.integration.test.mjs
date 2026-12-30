@@ -1,3 +1,8 @@
+/**
+ * Exercises the dashboard in jsdom with the real page, Bootstrap, and dashboard
+ * scripts. API responses and browser-only drawing facilities are simulated;
+ * these tests verify behavior and DOM state rather than visual layout.
+ */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -7,14 +12,23 @@ import vm from 'node:vm';
 import { JSDOM } from 'jsdom';
 
 const assets = new URL('../../../src/MJCS.StationView.Web/wwwroot/', import.meta.url);
+// Coverage runs load individual compiled TypeScript files in tsconfig order
+// so source maps attribute execution correctly; regular runs use the shipped bundle.
 const files = process.env.NODE_V8_COVERAGE
   ? JSON.parse(readFileSync(new URL('../tsconfig.json', assets), 'utf8')).files.map(file =>
       new URL('../../.coverage-build/' + file.split('/').at(-1).replace(/\.ts$/, '.js'), import.meta.url))
   : [new URL('weather-dashboard.js', assets)];
 const page = readFileSync(new URL('index.html', assets), 'utf8');
 const scripts = [new URL('vendor/bootstrap/bootstrap.bundle.min.js', assets), ...files].map(file => ({ source: readFileSync(file, 'utf8'), filename: fileURLToPath(file) }));
+// Fixed observation time keeps history, freshness, and fixture comparisons repeatable.
 const stamp = 1795128000;
 
+/**
+ * Creates a fresh weather snapshot with outdoor and indoor readings, history,
+ * persisted rainfall totals, and temperature extrema. Tests may mutate their
+ * own snapshot without sharing state with other dashboard instances.
+ * @returns {object} Weather data consumed by the simulated API routes.
+ */
 function fixture() {
   const metrics = {
     tempf: 62.5, feelslike: 62, dewptf: 54, humidity: 75, battout: 1,
@@ -39,6 +53,12 @@ function fixture() {
   };
 }
 
+/**
+ * Creates archive data with a missing calendar day and 101 rows on one day.
+ * The gaps, mixed metric keys, and row count exercise date availability,
+ * metric filtering, and pagination boundaries.
+ * @returns {object} Available dates, aggregate statistics, and rows keyed by date.
+ */
 function tableFixture() {
   const stat = { average: 60, high: 70, highTime: stamp, low: 50, lowTime: stamp - 60 };
   return {
@@ -57,6 +77,20 @@ function tableFixture() {
     }
   };
 }
+/**
+ * Opens an isolated dashboard and registers window cleanup with the test runner.
+ * Installs browser stubs before executing scripts, records API calls, and serves
+ * cloned responses so client mutations do not alter the fixture accidentally.
+ * @param {import("node:test").TestContext} t Test context responsible for cleanup.
+ * @param {object} [options] Initial data and simulated browser capabilities.
+ * @param {object} [options.snapshot] Initial weather data; defaults to fixture().
+ * @param {Object<string, string>} [options.storage] Initial localStorage entries.
+ * @param {boolean} [options.reducedMotion=false] Simulated motion preference.
+ * @param {boolean} [options.blockedStorage=false] Whether localStorage access throws.
+ * @param {string} [options.missingElement] Selector to remove before initialization.
+ * @returns {object} DOM, captured calls/animations/warnings, poll trigger, data and
+ * failure setters, and an evaluator for expressions in the dashboard VM context.
+ */
 function openDashboard(t, { snapshot, storage = {}, reducedMotion = false, blockedStorage = false, missingElement } = {}) {
   const dom = new JSDOM(page, { url: 'http://stationview.test/', runScripts: 'outside-only' });
   const window = dom.window;
@@ -82,6 +116,7 @@ function openDashboard(t, { snapshot, storage = {}, reducedMotion = false, block
   };
   window.console.warn = (...args) => warnings.push(args[0]);
   window.matchMedia = () => ({ matches: reducedMotion });
+  // Capture polling instead of scheduling real timers; the header clock is inert.
   window.setInterval = (callback, delay) => { assert([1000, 15000].includes(delay)); if (delay === 15000) poll = callback; };
   window.HTMLElement.prototype.animate = function () { animations.push(this); return {}; };
   window.HTMLDialogElement.prototype.showModal = function () { this.open = true; };
@@ -92,10 +127,13 @@ function openDashboard(t, { snapshot, storage = {}, reducedMotion = false, block
   window.HTMLCanvasElement.prototype.getBoundingClientRect = () => ({
     width: 800, height: 280, left: 0, right: 800, top: 0, bottom: 280
   });
+  // Supply text measurements and no-op drawing methods for chart behavior tests.
   window.HTMLCanvasElement.prototype.getContext = () => new Proxy({
     measureText: value => ({ width: String(value).length * 7 })
   }, { get: (target, key) => target[key] ?? (() => {}) });
 
+  // Route dashboard requests locally, retaining request details for assertions.
+  // Failure may affect every request or only URLs selected by a predicate.
   window.fetch = async (url, options) => {
     calls.push({ url, options });
     if (failure === true || (typeof failure === 'function' && failure(url))) return { ok: false };

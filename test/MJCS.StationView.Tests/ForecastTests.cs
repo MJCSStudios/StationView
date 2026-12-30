@@ -1,13 +1,15 @@
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
+using MJCS.StationView.Models.Forecast;
+using MJCS.StationView.Models.Station;
 using MJCS.StationView.Persistence;
+using MJCS.StationView.Web;
 using MJCS.StationView.Web.Forecast;
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using MJCS.StationView.Models.Forecast;
-using MJCS.StationView.Web;
 
 namespace MJCS.StationView.Tests;
 
@@ -16,7 +18,7 @@ public sealed class ForecastTests
 {
     private sealed class Clock : TimeProvider
     {
-        public DateTimeOffset Now = DateTimeOffset.Parse("2026-11-30T12:00:00Z");
+        public DateTimeOffset Now = DateTimeOffset.Parse("2026-11-30T12:00:00Z", CultureInfo.InvariantCulture);
         public Action Tick = () => { };
         public override DateTimeOffset GetUtcNow() => Now;
         public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
@@ -56,7 +58,7 @@ public sealed class ForecastTests
     }
 
     private static ForecastPeriod Period(DateTimeOffset start, DateTimeOffset end) =>
-        new("Today", start, end, true, 65, "F", "5 mph", "W", "Sunny", "Sunny with light winds.", new(10));
+        new("Today", start, end, true, 65, "F", "5 mph", "W", "Sunny", "Sunny with light winds.", new ForecastProbability(10));
 
     [Fact]
     public async Task CacheIsHourlyDurableLocationSpecificAndRetainsGoodDataOffline()
@@ -71,7 +73,7 @@ public sealed class ForecastTests
         Assert.Equal("location-required", service.Snapshot().Status);
         await service.RefreshAsync(token);
         Assert.Equal(0, provider.Calls);
-        store.SetLocation(new(33.87, -117.92));
+        store.SetLocation(new StationLocation(33.87, -117.92));
         Assert.Equal("unavailable", service.Snapshot().Status);
         await Task.WhenAll(service.RefreshAsync(token), service.RefreshAsync(token));
         Assert.Equal(4, provider.Calls);
@@ -96,7 +98,7 @@ public sealed class ForecastTests
         clock.Now = clock.Now.AddHours(6);
         Assert.Empty(service.Snapshot().Periods);
         Assert.Equal("unavailable", service.Snapshot().Status);
-        store.SetLocation(new(34, -118));
+        store.SetLocation(new StationLocation(34, -118));
         Assert.Empty(service.Snapshot().Periods);
         provider.Mode = "ok";
         await service.RefreshAsync(token);
@@ -115,7 +117,7 @@ public sealed class ForecastTests
     {
         using TemporaryDatabase database = new();
         WeatherStore store = new(database.Path);
-        store.SetLocation(new(0, 0));
+        store.SetLocation(new StationLocation(0, 0));
         Clock clock = new();
         using Provider provider = new(clock) { Mode = mode };
         using HttpClient http = new(provider);
@@ -133,7 +135,7 @@ public sealed class ForecastTests
     {
         using TemporaryDatabase database = new();
         WeatherStore store = new(database.Path);
-        store.SetLocation(new(0, 0));
+        store.SetLocation(new StationLocation(0, 0));
         Clock clock = new();
         using Provider provider = new(clock);
         using HttpClient http = new(provider);
@@ -166,7 +168,7 @@ public sealed class ForecastTests
     public async Task ForecastEndpointOnlyReadsCache()
     {
         using TemporaryDatabase database = new();
-        using WebApplicationFactory<WeatherSettings> application = new WebApplicationFactory<WeatherSettings>().WithWebHostBuilder(builder =>
+        await using WebApplicationFactory<WeatherSettings> application = new WebApplicationFactory<WeatherSettings>().WithWebHostBuilder(builder =>
             builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
                 new Dictionary<string, string?> { ["Weather:Database"] = database.Path })));
         using HttpClient client = application.CreateClient();
@@ -182,7 +184,7 @@ public sealed class ForecastTests
     {
         using TemporaryDatabase database = new();
         WeatherStore store = new(database.Path);
-        store.SetLocation(new(0, 0));
+        store.SetLocation(new StationLocation(0, 0));
         Clock clock = new();
         using Provider provider = new(clock);
         using HttpClient http = new(provider);

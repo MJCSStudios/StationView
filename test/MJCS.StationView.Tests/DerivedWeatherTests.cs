@@ -9,8 +9,7 @@ public sealed class DerivedWeatherTests
     [InlineData(32, 50, 10, 23.7, 15.6)]
     [InlineData(95, 60, 2, 113.1, 78.9)]
     [InlineData(68, 100, 0, 68, 68)]
-    public void DerivesOutdoorConditions(double temperature, double humidity, double wind,
-        double feelsLike, double dewPoint)
+    public void DerivesOutdoorConditions(double temperature, double humidity, double wind, double feelsLike, double dewPoint)
     {
         Dictionary<string, double> sample = new()
         {
@@ -114,6 +113,7 @@ public sealed class DerivedWeatherTests
     {
         Assert.Equal(expected.Length == 0 ? [] : expected.Split(','), DerivedWeather.Dependencies(key));
     }
+    
     [Theory]
     [InlineData(-101)]
     [InlineData(161)]

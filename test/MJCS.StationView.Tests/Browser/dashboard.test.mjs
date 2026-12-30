@@ -1,3 +1,8 @@
+/**
+ * Focused regression tests for dashboard logic using isolated VM contexts.
+ * Loads selected sections of the generated bundle so each test can supply only
+ * the DOM, storage, and network dependencies needed by the behavior under test.
+ */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -5,6 +10,15 @@ import vm from 'node:vm';
 
 const dashboard = readFileSync(new URL('../../../src/MJCS.StationView.Web/wwwroot/weather-dashboard.js', import.meta.url), 'utf8');
 
+/**
+ * Evaluates the source between two exclusive boundary markers in a prepared VM.
+ * The start marker is included; the end marker is excluded. Missing or reordered
+ * markers fail immediately rather than silently running an empty test fixture.
+ * @param {string} source Generated dashboard JavaScript.
+ * @param {string} start Text marking the beginning of the section to execute.
+ * @param {string} end Text marking the following section.
+ * @param {import("node:vm").Context} context Isolated globals supplied by the test.
+ */
 function loadBetween(source, start, end, context) {
   const first = source.indexOf(start);
   const last = source.indexOf(end, first + start.length);

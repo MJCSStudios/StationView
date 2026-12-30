@@ -1,16 +1,15 @@
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Routing.Patterns;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
+using MJCS.StationView.Web;
 using MJCS.StationView.Web.Logging;
 using NLog;
 using NLog.Config;
 using NLog.Extensions.Logging;
 using NLog.Targets;
 using System.Text.Json;
-using MJCS.StationView.Web;
 
 namespace MJCS.StationView.Tests;
 
@@ -64,7 +63,7 @@ public sealed class LoggingTests
     public async Task RequestLogsUseSafeRouteTemplatesAndStructuredTiming(int status, int delay, Microsoft.Extensions.Logging.LogLevel level)
     {
         TestSink sink = new();
-        using LogFactory logFactory = CreateTestFactory(sink);
+        await using LogFactory logFactory = CreateTestFactory(sink);
         using ILoggerFactory factory = LoggerFactory.Create(logging => logging.AddNLog(_ => logFactory));
         DefaultHttpContext context = new();
         context.Request.Path = "/data/report/passkey=SECRET";
@@ -91,7 +90,7 @@ public sealed class LoggingTests
     public async Task RequestFailuresAreLoggedAndRethrownIncludingClientCancellation()
     {
         TestSink sink = new();
-        using LogFactory logFactory = CreateTestFactory(sink);
+        await using LogFactory logFactory = CreateTestFactory(sink);
         using ILoggerFactory factory = LoggerFactory.Create(logging => logging.AddNLog(_ => logFactory));
         DefaultHttpContext context = new();
         InvalidOperationException failure = new("database unavailable");
@@ -113,7 +112,7 @@ public sealed class LoggingTests
     public async Task UploadLogsContainCountsAndWarningsButNeverProtocolCredentials()
     {
         using TemporaryDatabase database = new();
-        using Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<WeatherSettings> application =
+        await using Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<WeatherSettings> application =
             new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<WeatherSettings>().WithWebHostBuilder(builder =>
                 builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(
                     new Dictionary<string, string?> { ["Weather:Database"] = database.Path })));

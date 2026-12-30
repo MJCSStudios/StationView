@@ -10,8 +10,7 @@ internal sealed class TemporaryDatabase : IDisposable
 
     public void Dispose()
     {
-        using SqliteConnection connection = new(
-            new SqliteConnectionStringBuilder { DataSource = Path, DefaultTimeout = 5 }.ToString());
+        using SqliteConnection connection = new(new SqliteConnectionStringBuilder { DataSource = Path, DefaultTimeout = 5 }.ToString());
         SqliteConnection.ClearPool(connection);
         directory.Delete(recursive: true);
     }

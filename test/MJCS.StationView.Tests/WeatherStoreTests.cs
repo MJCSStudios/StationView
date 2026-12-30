@@ -1,3 +1,4 @@
+using System.Globalization;
 using MJCS.StationView.Models.Readings;
 using MJCS.StationView.Models.Summaries;
 using MJCS.StationView.Persistence;
@@ -25,10 +26,10 @@ public sealed class WeatherStoreTests
     {
         using TemporaryDatabase database = new();
         WeatherStore store = new(database.Path);
-        store.Save(100, 105, new() { ["tempf"] = 63, ["humidity"] = 65 });
-        store.Save(100, 106, new() { ["tempf"] = 64, ["windspeedmph"] = 5 });
-        store.Save(100, 104, new() { ["windgustmph"] = 7 });
-        store.Save(null, 110, new() { ["hourlyrainin"] = .2 });
+        store.Save(100, 105, new Dictionary<string, double> { ["tempf"] = 63, ["humidity"] = 65 });
+        store.Save(100, 106, new Dictionary<string, double> { ["tempf"] = 64, ["windspeedmph"] = 5 });
+        store.Save(100, 104, new Dictionary<string, double> { ["windgustmph"] = 7 });
+        store.Save(null, 110, new Dictionary<string, double> { ["hourlyrainin"] = .2 });
 
         List<Reading> rows = store.History(0, 0);
         Assert.Equal(2, rows.Count);
@@ -51,11 +52,11 @@ public sealed class WeatherStoreTests
         WeatherStore store = new(database.Path);
         foreach (long stamp in new long[] { 99, 100, 110, 119, 120, 150 })
         {
-            store.Save(stamp, stamp, new() { ["tempf"] = 70 });
+            store.Save(stamp, stamp, new Dictionary<string, double> { ["tempf"] = 70 });
         }
 
-        Assert.Equal(new long[] { 100, 110, 119, 120, 150 }, store.History(100, 0).Select(reading => reading.Time));
-        Assert.Equal(new long[] { 119, 120, 150 }, store.History(100, 20).Select(reading => reading.Time));
+        Assert.Equal([100, 110, 119, 120, 150], store.History(100, 0).Select(reading => reading.Time));
+        Assert.Equal([119, 120, 150], store.History(100, 20).Select(reading => reading.Time));
     }
 
     [Fact]
@@ -63,14 +64,14 @@ public sealed class WeatherStoreTests
     {
         using TemporaryDatabase database = new();
         WeatherStore store = new(database.Path);
-        store.Save(100, 100, new() { ["tempf"] = 63, ["humidity"] = 65 });
-        store.Save(119, 119, new() { ["tempf"] = 69, ["humidity"] = 60, ["hourlyrainin"] = .12 });
-        store.Save(120, 120, new() { ["tempf"] = 70, ["rainratein"] = .17 });
-        store.Save(140, 140, new() { ["uv"] = 3 });
-        store.Save(150, 150, new() { ["rainratein"] = .2 });
+        store.Save(100, 100, new Dictionary<string, double> { ["tempf"] = 63, ["humidity"] = 65 });
+        store.Save(119, 119, new Dictionary<string, double> { ["tempf"] = 69, ["humidity"] = 60, ["hourlyrainin"] = .12 });
+        store.Save(120, 120, new Dictionary<string, double> { ["tempf"] = 70, ["rainratein"] = .17 });
+        store.Save(140, 140, new Dictionary<string, double> { ["uv"] = 3 });
+        store.Save(150, 150, new Dictionary<string, double> { ["rainratein"] = .2 });
         List<ChartReading> points = store.ChartHistory(100, 145, 20, ["dewptf", "rainratein"]);
 
-        Assert.Equal(new long[] { 119, 120 }, points.Select(point => point.Time));
+        Assert.Equal([119, 120], points.Select(point => point.Time));
         Assert.Equal(2, points[0].Metrics.Count);
         Assert.Equal(.12, points[0].Metrics["rainratein"]);
         Assert.True(points[0].RainRateEstimated);
@@ -98,10 +99,10 @@ public sealed class WeatherStoreTests
     {
         using TemporaryDatabase database = new();
         WeatherStore store = new(database.Path);
-        long yesterday = DateTimeOffset.Parse("2022-12-31T12:00:00Z").ToUnixTimeSeconds();
-        long today = DateTimeOffset.Parse("2023-01-01T12:00:00Z").ToUnixTimeSeconds();
-        store.Save(yesterday, yesterday, new() { ["tempf"] = 20, ["dailyrainin"] = 2 });
-        store.Save(today, today, new() { ["tempf"] = 40, ["dailyrainin"] = 1 });
+        long yesterday = DateTimeOffset.Parse("2022-12-31T12:00:00Z", CultureInfo.InvariantCulture).ToUnixTimeSeconds();
+        long today = DateTimeOffset.Parse("2023-01-01T12:00:00Z", CultureInfo.InvariantCulture).ToUnixTimeSeconds();
+        store.Save(yesterday, yesterday, new Dictionary<string, double> { ["tempf"] = 20, ["dailyrainin"] = 2 });
+        store.Save(today, today, new Dictionary<string, double> { ["tempf"] = 40, ["dailyrainin"] = 1 });
 
         DateTimeOffset now = DateTimeOffset.FromUnixTimeSeconds(today);
         WeatherOverview overview = store.Overview(now, TimeZoneInfo.Utc);
@@ -119,8 +120,7 @@ public sealed class WeatherStoreTests
 
         Assert.Throws<Microsoft.Data.Sqlite.SqliteException>(() => new WeatherStore(database.Path));
     }
-
-
+	
     [Fact]
     public void OverviewUsesLocalCalendarAndPreservesRainWhenCounterResets()
     {
@@ -137,7 +137,7 @@ public sealed class WeatherStoreTests
         Save("2026-11-19T11:00:00Z", 62, .25);
         Save("2026-11-19T13:00:00Z", 99, 7);
 
-        WeatherOverview overview = store.Overview(DateTimeOffset.Parse("2026-11-19T12:00:00Z"), zone);
+        WeatherOverview overview = store.Overview(DateTimeOffset.Parse("2026-11-19T12:00:00Z", CultureInfo.InvariantCulture), zone);
         Dictionary<string, TemperatureRange> outdoor = overview.Temperatures["tempf"];
         Assert.Equivalent(new TemperatureRange(46, 62, new DateOnly(2026, 11, 19), new DateOnly(2026, 11, 19)), outdoor["today"]);
         Assert.Equivalent(new TemperatureRange(42, 42, new DateOnly(2026, 11, 18), new DateOnly(2026, 11, 18)), outdoor["yesterday"]);
@@ -151,7 +151,7 @@ public sealed class WeatherStoreTests
 
         void Save(string timestamp, double temperature, double? rain = null)
         {
-            long stamp = DateTimeOffset.Parse(timestamp).ToUnixTimeSeconds();
+            long stamp = DateTimeOffset.Parse(timestamp, CultureInfo.InvariantCulture).ToUnixTimeSeconds();
             Dictionary<string, double> metrics = new() { ["tempf"] = temperature, ["temp1f"] = temperature + 1 };
             if (rain.HasValue)
             {
@@ -166,10 +166,10 @@ public sealed class WeatherStoreTests
     {
         using TemporaryDatabase database = new();
         WeatherStore store = new(database.Path);
-        long old = DateTimeOffset.Parse("2025-12-01T12:00:00Z").ToUnixTimeSeconds();
-        long current = DateTimeOffset.Parse("2026-06-01T12:00:00Z").ToUnixTimeSeconds();
-        store.Save(old, old, new() { ["temp2f"] = 90, ["dailyrainin"] = 10 });
-        store.Save(current, current, new() { ["tempf"] = 60, ["dailyrainin"] = 1 });
+        long old = DateTimeOffset.Parse("2025-12-01T12:00:00Z", CultureInfo.InvariantCulture).ToUnixTimeSeconds();
+        long current = DateTimeOffset.Parse("2026-06-01T12:00:00Z", CultureInfo.InvariantCulture).ToUnixTimeSeconds();
+        store.Save(old, old, new Dictionary<string, double> { ["temp2f"] = 90, ["dailyrainin"] = 10 });
+        store.Save(current, current, new Dictionary<string, double> { ["tempf"] = 60, ["dailyrainin"] = 1 });
 
         WeatherOverview result = store.Overview(DateTimeOffset.FromUnixTimeSeconds(current), TimeZoneInfo.Utc);
 
@@ -177,14 +177,15 @@ public sealed class WeatherStoreTests
         Assert.False(result.Temperatures.ContainsKey("temp2f"));
         Assert.Equal(1, result.Rainfall.Year);
     }
+    
     [Fact]
     public void FirstWeekOfYearIncludesDaysFromPreviousDecember()
     {
         using TemporaryDatabase database = new();
         WeatherStore store = new(database.Path);
-        long stamp = DateTimeOffset.Parse("2025-12-31T12:00:00Z").ToUnixTimeSeconds();
-        store.Save(stamp, stamp, new() { ["tempf"] = 40 });
-        WeatherOverview result = store.Overview(DateTimeOffset.Parse("2026-01-01T12:00:00Z"), TimeZoneInfo.Utc);
+        long stamp = DateTimeOffset.Parse("2025-12-31T12:00:00Z", CultureInfo.InvariantCulture).ToUnixTimeSeconds();
+        store.Save(stamp, stamp, new Dictionary<string, double> { ["tempf"] = 40 });
+        WeatherOverview result = store.Overview(DateTimeOffset.Parse("2026-01-01T12:00:00Z", CultureInfo.InvariantCulture), TimeZoneInfo.Utc);
         Assert.Equal(40, result.Temperatures["tempf"]["week"].Low);
         Assert.False(result.Temperatures["tempf"].ContainsKey("year"));
     }

@@ -2,13 +2,13 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using MJCS.StationView.Models.History;
 using MJCS.StationView.Models.Readings;
 using MJCS.StationView.Persistence;
+using MJCS.StationView.Web;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json.Nodes;
-using MJCS.StationView.Web;
-using MJCS.StationView.Models.History;
 
 namespace MJCS.StationView.Tests;
 
@@ -42,7 +42,7 @@ public sealed class HistoryTableTests
         long third = Save("2026-11-02T07:45:00Z", 5, 0, 4);
         Save("2026-11-02T08:00:00Z", 99, 90, 50);
         long old = DateTimeOffset.Parse("2020-01-03T12:00:00Z").ToUnixTimeSeconds();
-        store.Save(old, old, new() { ["uv"] = 1 });
+        store.Save(old, old, new Dictionary<string, double> { ["uv"] = 1 });
         List<DateOnly> dates = store.AvailableDates(zone);
         Assert.Equal(new[] { new DateOnly(2020, 1, 3), new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 2) }, dates);
 
@@ -68,7 +68,7 @@ public sealed class HistoryTableTests
         long Save(string time, double temperature, double direction, double extra)
         {
             long stamp = DateTimeOffset.Parse(time).ToUnixTimeSeconds();
-            store.Save(stamp, stamp, new() { ["tempf"] = temperature, ["humidity"] = 50, ["winddir"] = direction, ["temp2f"] = extra });
+            store.Save(stamp, stamp, new Dictionary<string, double> { ["tempf"] = temperature, ["humidity"] = 50, ["winddir"] = direction, ["temp2f"] = extra });
             return stamp;
         }
     }
@@ -78,13 +78,13 @@ public sealed class HistoryTableTests
     public async Task TableEndpointsOnlyAcceptDatesPresentInDatabase()
     {
         using TemporaryDatabase database = new();
-        using TableApplication application = new(database.Path);
+        await using TableApplication application = new(database.Path);
         using HttpClient client = application.CreateClient();
         WeatherStore store = application.Services.GetRequiredService<WeatherStore>();
         long first = DateTimeOffset.Parse("2026-11-01T12:00:00Z").ToUnixTimeSeconds();
         long last = DateTimeOffset.Parse("2026-11-03T12:00:00Z").ToUnixTimeSeconds();
-        store.Save(first, first, new() { ["tempf"] = 60 });
-        store.Save(last, last, new() { ["tempf"] = 70 });
+        store.Save(first, first, new Dictionary<string, double> { ["tempf"] = 60 });
+        store.Save(last, last, new Dictionary<string, double> { ["tempf"] = 70 });
         CancellationToken token = TestContext.Current.CancellationToken;
         JsonObject catalog = (await client.GetFromJsonAsync<JsonObject>("/api/weather/dates", token))!;
         Assert.Equal("America/Los_Angeles", catalog["timeZone"]!.GetValue<string>());
