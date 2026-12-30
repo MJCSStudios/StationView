@@ -1,6 +1,6 @@
 # StationView code coverage
 
-Coverage snapshot after the model class conversion. All **111 .NET tests** and **62 dashboard tests** pass.
+Coverage snapshot after the test runner compatibility fix. All **113 .NET tests** and **62 dashboard tests** pass.
 
 The 34 isolated Python maintenance tests also pass, including six private-configuration tests and the localhost HTTPS deployment check. These tests run separately from the application coverage gates.
 
@@ -84,6 +84,13 @@ All 17 record types in MJCS.StationView.Models, including the TemperatureRange r
 The complete working-tree coverage run passed all 111 .NET tests and 62 dashboard tests, retaining 100% line and branch coverage for all three application assemblies and dashboard TypeScript sources.
 
 The remaining solution records (WeatherSettings, HistoryWindow, and ForecastRetryState) are now sealed classes with XML documentation on every property. WeatherSettings is in its own WeatherSettings.cs file. Missing forecast retry entries explicitly retain the former struct defaults, so initial refresh and subsequent backoff behavior stay covered. No record declarations remain in solution source. The complete coverage gates passed again: 111 .NET tests, 62 dashboard tests, and 100% application line and branch coverage.
+
 ## Node.js 26 LTS verification
 
 The Release build passed on Node.js 26.13.1 with zero warnings or errors. All 62 dashboard tests passed with 100% line and branch coverage. The combined coverage runner stopped before executing .NET tests because Microsoft.Testing.Platform rejected the VSTest target on .NET 10; application coverage remains unverified for this change. GitHub Actions now installs the latest Node.js 26 patch and uses actions with supported JavaScript runtimes. Hosted workflow execution remains to be verified after push. No deployment was performed.
+
+## VSTest compatibility verification
+
+The xUnit 4.0.4 package now uses the supported xunit.v3.mtp-off variant so dotnet test continues to run through VSTest with coverlet.collector. The existing runsettings, assembly filters, report paths, and coverage gates remain unchanged. Added endpoint boundary cases verify that 64 distinct supported metrics succeed and 65 are rejected; the updated collector exposed the previously untested upper-limit branch.
+
+The Release build passed with zero warnings or errors. The complete Run-Coverage.ps1 runner passed all 113 .NET tests and 62 dashboard tests, retaining 100% line and branch coverage across all three application assemblies and dashboard TypeScript sources. This resolves the earlier local test runner failure; GitHub Actions verification requires pushing the fix. No deployment was performed.

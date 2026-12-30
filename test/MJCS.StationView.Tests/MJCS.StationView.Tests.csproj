@@ -7,7 +7,8 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
-    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <!-- Keep VSTest support for the Coverlet collector used by Run-Coverage.ps1. -->
+    <PackageReference Include="xunit.v3.mtp-off" Version="4.0.4" />
     <PackageReference Include="xunit.runner.visualstudio" Version="4.0.2" PrivateAssets="all" />
     <ProjectReference Include="../../src/MJCS.StationView.Web/MJCS.StationView.Web.csproj" />
     <PackageReference Include="coverlet.collector" Version="10.1.1" PrivateAssets="all" />

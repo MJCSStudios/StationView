@@ -237,6 +237,20 @@ public sealed class WeatherEndpointsTests
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
+    /// <summary>History accepts the maximum measurement count and rejects one above it.</summary>
+    [Theory]
+    [InlineData(64, HttpStatusCode.OK)]
+    [InlineData(65, HttpStatusCode.BadRequest)]
+    public async Task HistoryEnforcesMetricCountLimit(int count, HttpStatusCode expectedStatus)
+    {
+        using TemporaryDatabase database = new();
+        await using WebApplicationFactory<WeatherSettings> application = Start(database);
+        using HttpClient client = application.CreateClient();
+        string metrics = string.Join(',', Enumerable.Range(1, count).Select(index => $"temp{index}f"));
+        using HttpResponseMessage response = await client.GetAsync($"/api/weather/history?metrics={metrics}", TestContext.Current.CancellationToken);
+        Assert.Equal(expectedStatus, response.StatusCode);
+    }
+
     [Fact]
     public async Task MissingHistoryMetricsAndNullSensorNameAreHandled()
     {
