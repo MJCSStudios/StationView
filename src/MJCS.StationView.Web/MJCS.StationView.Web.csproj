@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <UserSecretsId>8155c637-f9c5-4888-bfb4-d77e2f259aae</UserSecretsId>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../MJCS.StationView.Models/MJCS.StationView.Models.csproj" />
+    <ProjectReference Include="../MJCS.StationView.Persistence/MJCS.StationView.Persistence.csproj" />
+    <InternalsVisibleTo Include="MJCS.StationView.Tests" />
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Remove="wwwroot/weather-dashboard.js" />
+    <Content Include="wwwroot/weather-dashboard.js" CopyToPublishDirectory="PreserveNewest" />
+    <DashboardSource Include="Client/**/*.ts" />
+    <Watch Include="@(DashboardSource);tsconfig.json;package.json;package-lock.json" />
+    <Content Update="package.json;package-lock.json;tsconfig.json;build-assets.mjs" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NLog.Extensions.Logging" Version="6.3.0" />
+  </ItemGroup>
+  <Target Name="RestoreDashboardCompiler" Inputs="package.json;package-lock.json" Outputs="node_modules/typescript/bin/tsc">
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(MSBuildProjectDirectory)" />
+  </Target>
+  <Target Name="PrepareDashboardVendorAssets" BeforeTargets="PrepareForBuild;ResolveStaticWebAssetsInputs" DependsOnTargets="RestoreDashboardCompiler">
+    <Exec Command="node build-assets.mjs" WorkingDirectory="$(MSBuildProjectDirectory)" />
+    <ItemGroup>
+      <Content Include="wwwroot/vendor/**/*" Exclude="@(Content)" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+  <Target Name="CompileDashboard" BeforeTargets="PrepareForBuild;ResolveStaticWebAssetsInputs" DependsOnTargets="RestoreDashboardCompiler" Inputs="@(DashboardSource);tsconfig.json;package-lock.json" Outputs="wwwroot/weather-dashboard.js">
+    <Exec Command="npm run build" WorkingDirectory="$(MSBuildProjectDirectory)" />
+  </Target>
+</Project>

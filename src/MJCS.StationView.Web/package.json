@@ -1,0 +1,16 @@
+{
+  "name": "mjcs-stationview-web",
+  "private": true,
+  "scripts": {
+    "build": "node build-assets.mjs && tsc --project tsconfig.json"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "bootstrap": "6.0.0-alpha.1",
+    "bootstrap-icons": "1.13.1",
+    "canvas-gauges": "2.1.7"
+  }
+}

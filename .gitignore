@@ -1,0 +1,97 @@
+# Build and publish outputs
+**/bin/
+**/obj/
+publish/
+artifacts/
+*.nupkg
+*.snupkg
+
+# JavaScript dependencies and generated dashboard bundle
+node_modules/
+/src/MJCS.StationView.Web/wwwroot/weather-dashboard.js
+
+# Tests and coverage
+TestResults/
+coverage/
+/test/.coverage-build/
+*.coverage
+*.coveragexml
+*.trx
+
+# Local weather data and SQLite sidecar files
+/data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.sqlite.bak
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+
+# Machine-specific IDE state
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.DotSettings.user
+
+# Local environment and private configuration
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+appsettings.Local.json
+appsettings.*.Local.json
+*.pfx
+*.p12
+*.key
+*.pem
+
+# Logs and operating-system files
+*.log
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Structured local log files
+logs/
+*.jsonl
+
+# Reproducible locally hosted UI packages
+/src/MJCS.StationView.Web/wwwroot/vendor/
+
+# Python maintenance tools
+__pycache__/
+*.pyc
+
+# Credentials and private backup/SSH configuration, wherever they are saved
+credentials
+credentials.*
+*-credentials.*
+*.credentials.*
+secrets.json
+secrets.*.json
+*.secret
+*.password
+restic-password*
+id_rsa*
+id_ed25519*
+*.ppk
+*.crt
+*.cer
+*.backup
+*.bak
+*.tmp
+
+# Local historical recovery report
+/deploy/WUNDERGROUND-BACKFILL-RESULTS.md
+# Private deployment overrides, rendered units, and local migration backups
+/.local/
+/docs/COMMIT-NOTES.md
+/docs/REVIEW.md

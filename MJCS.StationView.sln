@@ -1,0 +1,142 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.13.12514.329
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MJCS.StationView.Web", "src\MJCS.StationView.Web\MJCS.StationView.Web.csproj", "{F31EC41E-CBF9-4F4E-8AE5-05BE348662A2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MJCS.StationView.Models", "src\MJCS.StationView.Models\MJCS.StationView.Models.csproj", "{01C4B11D-36FB-4CCA-9046-77995773BA8B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MJCS.StationView.Persistence", "src\MJCS.StationView.Persistence\MJCS.StationView.Persistence.csproj", "{452BC49B-F402-4441-9DFE-EA53ECDE4BB7}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MJCS.StationView.Tests", "test\MJCS.StationView.Tests\MJCS.StationView.Tests.csproj", "{8299946F-2ADB-4B54-8EC9-2DA20418D8B9}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution Items", "{EAB21D26-6CD5-43C3-AC69-9A86B7A3C843}"
+	ProjectSection(SolutionItems) = preProject
+		.editorconfig = .editorconfig
+		.gitattributes = .gitattributes
+		.gitignore = .gitignore
+		AGENTS.md = AGENTS.md
+		Deploy.cmd = Deploy.cmd
+		README.md = README.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "deploy", "deploy", "{97D77B59-BC52-4B59-A55C-C37A9E2E3913}"
+	ProjectSection(SolutionItems) = preProject
+		deploy\Deploy-StationView.ps1 = deploy\Deploy-StationView.ps1
+		deploy\DEPLOYMENT.md = deploy\DEPLOYMENT.md
+		deploy\stationview-wunderground-export.service = deploy\stationview-wunderground-export.service
+		deploy\stationview-wunderground-export.timer = deploy\stationview-wunderground-export.timer
+		deploy\WUNDERGROUND-BACKFILL-RESULTS.md = deploy\WUNDERGROUND-BACKFILL-RESULTS.md
+		deploy\WUNDERGROUND-BACKFILL.md = deploy\WUNDERGROUND-BACKFILL.md
+		deploy\wunderground-backfill.service = deploy\wunderground-backfill.service
+		deploy\WUNDERGROUND-EXPORTS.md = deploy\WUNDERGROUND-EXPORTS.md
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "backblaze", "backblaze", "{A5DDAF57-C767-4EC7-AE35-8277B3A782AC}"
+	ProjectSection(SolutionItems) = preProject
+		deploy\backblaze\backup.sh = deploy\backblaze\backup.sh
+		deploy\backblaze\Configure-Backblaze.ps1 = deploy\backblaze\Configure-Backblaze.ps1
+		deploy\backblaze\configure.py = deploy\backblaze\configure.py
+		deploy\backblaze\README.md = deploy\backblaze\README.md
+		deploy\backblaze\stationview-backup-maintenance.service = deploy\backblaze\stationview-backup-maintenance.service
+		deploy\backblaze\stationview-backup-maintenance.timer = deploy\backblaze\stationview-backup-maintenance.timer
+		deploy\backblaze\stationview-backup.service = deploy\backblaze\stationview-backup.service
+		deploy\backblaze\stationview-backup.timer = deploy\backblaze\stationview-backup.timer
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "raspberry-pi", "raspberry-pi", "{23744144-C698-44AC-97B3-CC1F0A306E88}"
+	ProjectSection(SolutionItems) = preProject
+		deploy\raspberry-pi\Deploy-Release.py = deploy\raspberry-pi\Deploy-Release.py
+		deploy\raspberry-pi\Enable-Https.sh = deploy\raspberry-pi\Enable-Https.sh
+		deploy\raspberry-pi\Renew-Certificate.sh = deploy\raspberry-pi\Renew-Certificate.sh
+		deploy\raspberry-pi\Trust-LocalCertificate.ps1 = deploy\raspberry-pi\Trust-LocalCertificate.ps1
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{37C007D8-3A84-4BB4-B2C5-0AA9B48ADC8E}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "test", "test", "{CC2476D9-1F9E-43CD-8190-E734D50838E8}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "docs", "docs", "{1D8AAAC3-86DD-46CB-9974-14EAD36C5DA4}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "screenshots", "screenshots", "{FB0535CC-8EF0-4E0D-A279-86827DADB1B4}"
+	ProjectSection(SolutionItems) = preProject
+		docs\screenshots\forecast.png = docs\screenshots\forecast.png
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Debug|x64 = Debug|x64
+		Debug|x86 = Debug|x86
+		Release|Any CPU = Release|Any CPU
+		Release|x64 = Release|x64
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{F31EC41E-CBF9-4F4E-8AE5-05BE348662A2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F31EC41E-CBF9-4F4E-8AE5-05BE348662A2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F31EC41E-CBF9-4F4E-8AE5-05BE348662A2}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{F31EC41E-CBF9-4F4E-8AE5-05BE348662A2}.Debug|x64.Build.0 = Debug|Any CPU
+		{F31EC41E-CBF9-4F4E-8AE5-05BE348662A2}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{F31EC41E-CBF9-4F4E-8AE5-05BE348662A2}.Debug|x86.Build.0 = Debug|Any CPU
+		{F31EC41E-CBF9-4F4E-8AE5-05BE348662A2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F31EC41E-CBF9-4F4E-8AE5-05BE348662A2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F31EC41E-CBF9-4F4E-8AE5-05BE348662A2}.Release|x64.ActiveCfg = Release|Any CPU
+		{F31EC41E-CBF9-4F4E-8AE5-05BE348662A2}.Release|x64.Build.0 = Release|Any CPU
+		{F31EC41E-CBF9-4F4E-8AE5-05BE348662A2}.Release|x86.ActiveCfg = Release|Any CPU
+		{F31EC41E-CBF9-4F4E-8AE5-05BE348662A2}.Release|x86.Build.0 = Release|Any CPU
+		{01C4B11D-36FB-4CCA-9046-77995773BA8B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{01C4B11D-36FB-4CCA-9046-77995773BA8B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{01C4B11D-36FB-4CCA-9046-77995773BA8B}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{01C4B11D-36FB-4CCA-9046-77995773BA8B}.Debug|x64.Build.0 = Debug|Any CPU
+		{01C4B11D-36FB-4CCA-9046-77995773BA8B}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{01C4B11D-36FB-4CCA-9046-77995773BA8B}.Debug|x86.Build.0 = Debug|Any CPU
+		{01C4B11D-36FB-4CCA-9046-77995773BA8B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{01C4B11D-36FB-4CCA-9046-77995773BA8B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{01C4B11D-36FB-4CCA-9046-77995773BA8B}.Release|x64.ActiveCfg = Release|Any CPU
+		{01C4B11D-36FB-4CCA-9046-77995773BA8B}.Release|x64.Build.0 = Release|Any CPU
+		{01C4B11D-36FB-4CCA-9046-77995773BA8B}.Release|x86.ActiveCfg = Release|Any CPU
+		{01C4B11D-36FB-4CCA-9046-77995773BA8B}.Release|x86.Build.0 = Release|Any CPU
+		{452BC49B-F402-4441-9DFE-EA53ECDE4BB7}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{452BC49B-F402-4441-9DFE-EA53ECDE4BB7}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{452BC49B-F402-4441-9DFE-EA53ECDE4BB7}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{452BC49B-F402-4441-9DFE-EA53ECDE4BB7}.Debug|x64.Build.0 = Debug|Any CPU
+		{452BC49B-F402-4441-9DFE-EA53ECDE4BB7}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{452BC49B-F402-4441-9DFE-EA53ECDE4BB7}.Debug|x86.Build.0 = Debug|Any CPU
+		{452BC49B-F402-4441-9DFE-EA53ECDE4BB7}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{452BC49B-F402-4441-9DFE-EA53ECDE4BB7}.Release|Any CPU.Build.0 = Release|Any CPU
+		{452BC49B-F402-4441-9DFE-EA53ECDE4BB7}.Release|x64.ActiveCfg = Release|Any CPU
+		{452BC49B-F402-4441-9DFE-EA53ECDE4BB7}.Release|x64.Build.0 = Release|Any CPU
+		{452BC49B-F402-4441-9DFE-EA53ECDE4BB7}.Release|x86.ActiveCfg = Release|Any CPU
+		{452BC49B-F402-4441-9DFE-EA53ECDE4BB7}.Release|x86.Build.0 = Release|Any CPU
+		{8299946F-2ADB-4B54-8EC9-2DA20418D8B9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8299946F-2ADB-4B54-8EC9-2DA20418D8B9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8299946F-2ADB-4B54-8EC9-2DA20418D8B9}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{8299946F-2ADB-4B54-8EC9-2DA20418D8B9}.Debug|x64.Build.0 = Debug|Any CPU
+		{8299946F-2ADB-4B54-8EC9-2DA20418D8B9}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{8299946F-2ADB-4B54-8EC9-2DA20418D8B9}.Debug|x86.Build.0 = Debug|Any CPU
+		{8299946F-2ADB-4B54-8EC9-2DA20418D8B9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8299946F-2ADB-4B54-8EC9-2DA20418D8B9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8299946F-2ADB-4B54-8EC9-2DA20418D8B9}.Release|x64.ActiveCfg = Release|Any CPU
+		{8299946F-2ADB-4B54-8EC9-2DA20418D8B9}.Release|x64.Build.0 = Release|Any CPU
+		{8299946F-2ADB-4B54-8EC9-2DA20418D8B9}.Release|x86.ActiveCfg = Release|Any CPU
+		{8299946F-2ADB-4B54-8EC9-2DA20418D8B9}.Release|x86.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{F31EC41E-CBF9-4F4E-8AE5-05BE348662A2} = {37C007D8-3A84-4BB4-B2C5-0AA9B48ADC8E}
+		{01C4B11D-36FB-4CCA-9046-77995773BA8B} = {37C007D8-3A84-4BB4-B2C5-0AA9B48ADC8E}
+		{452BC49B-F402-4441-9DFE-EA53ECDE4BB7} = {37C007D8-3A84-4BB4-B2C5-0AA9B48ADC8E}
+		{8299946F-2ADB-4B54-8EC9-2DA20418D8B9} = {CC2476D9-1F9E-43CD-8190-E734D50838E8}
+		{97D77B59-BC52-4B59-A55C-C37A9E2E3913} = {EAB21D26-6CD5-43C3-AC69-9A86B7A3C843}
+		{A5DDAF57-C767-4EC7-AE35-8277B3A782AC} = {97D77B59-BC52-4B59-A55C-C37A9E2E3913}
+		{23744144-C698-44AC-97B3-CC1F0A306E88} = {97D77B59-BC52-4B59-A55C-C37A9E2E3913}
+		{1D8AAAC3-86DD-46CB-9974-14EAD36C5DA4} = {EAB21D26-6CD5-43C3-AC69-9A86B7A3C843}
+		{FB0535CC-8EF0-4E0D-A279-86827DADB1B4} = {1D8AAAC3-86DD-46CB-9974-14EAD36C5DA4}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {67D19B1D-4CA1-4BC8-A137-9D4FC1B849D5}
+	EndGlobalSection
+EndGlobal

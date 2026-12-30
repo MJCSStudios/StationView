@@ -1,0 +1,16 @@
+[Unit]
+Description=Export Weather Underground station archives to CSV
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=!/srv/stationview/data/wunderground-export/complete.flag
+
+[Service]
+Type=oneshot
+User=stationview
+Group=stationview
+UMask=0077
+Nice=10
+TimeoutStartSec=infinity
+WorkingDirectory=/srv/stationview
+ExecStart=/usr/bin/flock -n /srv/stationview/data/wunderground/run.lock /usr/bin/python3 /srv/stationview/src/tools/wunderground_export.py --config /srv/stationview/data/wunderground-export/job.json --output-dir /srv/stationview/data/wunderground-export --quota-dir /srv/stationview/data/wunderground
+ExecStartPost=+/bin/sh -c 'if test -f /srv/stationview/data/wunderground-export/complete.flag; then systemctl disable --now stationview-wunderground-export.timer; fi'

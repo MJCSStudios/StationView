@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "none",
+    "outFile": "wwwroot/weather-dashboard.js",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "strict": true,
+    "noEmitOnError": true,
+    "types": []
+  },
+  "files": [
+    "Client/types.ts",
+    "Client/condition-logo.ts",
+    "Client/moon-phase.ts",
+    "Client/widget-layout.ts",
+    "Client/weather-visuals.ts",
+    "Client/sensor-names.ts",
+    "Client/quick-view.ts",
+    "Client/configuration.ts",
+    "Client/history-table.ts",
+    "Client/forecast.ts",
+    "Client/weather.ts"
+  ]
+}

@@ -1,0 +1,15 @@
+[Unit]
+Description=StationView Weather Underground historical backfill
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=stationview
+Group=stationview
+WorkingDirectory=/srv/stationview
+EnvironmentFile=/etc/stationview/backfill.env
+UMask=0077
+ExecStart=/usr/bin/flock -n /srv/stationview/data/wunderground/run.lock /usr/bin/python3 /srv/stationview/src/tools/wunderground_backfill.py --database /srv/stationview/data/weather.sqlite --state-dir /srv/stationview/data/wunderground --credentials /srv/stationview/data/wunderground/credentials.json --start ${BACKFILL_START} --timezone ${BACKFILL_TIMEZONE}
+TimeoutStartSec=infinity
+Nice=10

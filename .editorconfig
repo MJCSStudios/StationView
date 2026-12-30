@@ -1,0 +1,4 @@
+[*.cs]
+csharp_prefer_braces = true
+dotnet_diagnostic.IDE0011.severity = warning
+insert_final_newline = false

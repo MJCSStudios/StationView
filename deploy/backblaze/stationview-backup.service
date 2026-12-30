@@ -1,0 +1,13 @@
+[Unit]
+Description=StationView encrypted Backblaze backup
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/etc/stationview/backup/credentials
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/stationview-backup
+UMask=0077
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=45min

@@ -1,0 +1,9 @@
+{
+  "extends": "../src/MJCS.StationView.Web/tsconfig.json",
+  "compilerOptions": {
+    "outFile": null,
+    "outDir": ".coverage-build",
+    "inlineSourceMap": true,
+    "inlineSources": true
+  }
+}
